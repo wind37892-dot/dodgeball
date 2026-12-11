@@ -4127,17 +4127,19 @@ function flyCam(now){const f=FLY,dt=Math.min(.05,f.t?(now-f.t)/1000:0);f.t=now;l
 const sp=6*f.fast*dt,sn=Math.sin(f.yaw),cs=Math.cos(f.yaw);f.x+=(-sn*-mz+cs*mx)*sp;f.z+=(-cs*-mz-sn*mx)*sp;f.y=Math.max(.3,Math.min(25,f.y+ud*sp));
 if(!f.ch)T.forEach(c=>c.m.visible=false);C.position.set(f.x,f.y,f.z);const cp=Math.cos(f.pitch);C.lookAt(f.x-sn*cp,f.y+Math.sin(f.pitch),f.z-cs*cp)}
 </script><style>
-#moBtn{position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 120px);z-index:60;padding:10px 14px;border-radius:14px;border:0;background:#1f8a3c;color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.3)}
-#moBox{position:fixed;left:10px;bottom:10px;z-index:60;width:200px;display:none;pointer-events:none;font:600 12px system-ui,sans-serif;color:#fff}
-#moBox canvas{width:200px;height:150px;border-radius:10px;background:#111;display:block;border:2px solid rgba(255,255,255,.7)}
-#moSt{margin-top:4px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.6);line-height:1.4}
+#moBtn{position:fixed;right:10px;top:44%;z-index:60;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(31,138,60,.55);color:#fff;font:20px system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25)}#moBtn.on{background:rgba(200,40,40,.6)}
+#moBox{position:fixed;left:10px;bottom:10px;z-index:60;width:200px;display:none;font:600 12px system-ui,sans-serif;color:#fff}
+#moBox canvas{position:static!important;inset:auto!important;width:200px;height:150px;border-radius:10px;background:#111;display:block;border:2px solid rgba(255,255,255,.7);pointer-events:none}
+#moBox.mini canvas{display:none}
+#moSt{margin-top:4px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.45);line-height:1.4;cursor:pointer}
+#moBox.mini #moSt{display:inline-block;font-size:11px;opacity:.8}
 #moAct{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:61;font:900 40px system-ui,sans-serif;color:#fff;text-shadow:0 3px 10px rgba(0,0,0,.6);pointer-events:none;opacity:0;transition:opacity .25s}
 #moHelp{position:fixed;inset:0;z-index:70;background:rgba(10,20,30,.92);color:#fff;display:none;align-items:center;justify-content:center;font:15px/1.6 system-ui,sans-serif}
 #moHelp div{max-width:420px;padding:22px}
 #moHelp b{color:#ffd23f}
 #moHelp button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:12px;background:#1f8a3c;color:#fff;font:700 16px system-ui,sans-serif}
 </style>
-<button id="moBtn">📷 모션 모드</button>
+<button id="moBtn" title="모션 모드">📷</button>
 <div id="moBox"><canvas id="moCv" width="320" height="240"></canvas><div id="moSt">준비 중…</div></div>
 <div id="moAct"></div>
 <div id="moHelp"><div>
@@ -4151,7 +4153,7 @@ if(!f.ch)T.forEach(c=>c.m.visible=false);C.position.set(f.x,f.y,f.z);const cp=Ma
 💪 <b>팔을 머리 위에서 앞으로 휘두르기</b> → 던지기 (가까운 적 자동 조준)<br>
 🙌 <b>두 손을 가슴 앞에 모으기</b> → 잡기<br>
 🛡️ <b>팔을 얼굴 앞에 가로로 들기</b> → 방패 막기<br><br>
-시작하면 3초 동안 <b>똑바로 서서</b> 기준 자세를 잡아요.
+시작하면 3초 동안 <b>똑바로 서서</b> 기준 자세를 잡아요.<br>시작한 뒤에는 내 화면이 작게 접혀요. 아래 글자를 누르면 다시 펼쳐지고, 오른쪽 위 <b>⏹</b> 버튼으로 모션 모드를 꺼요.
 <button id="moGo">카메라 켜고 시작</button>
 <button id="moNo" style="background:#555">닫기</button>
 </div></div>
@@ -4160,8 +4162,10 @@ const VER="0.10.14",$=id=>document.getElementById(id),box=$("moBox"),cv=$("moCv"
 const G=n=>{try{return (0,eval)(n)}catch(e){return undefined}};
 let pl=null,vid=null,on=false,cal=null,calS=[],calT0=0,hist=[],lastAct=0,thrCd=0,jmpCd=0,catchOn=false,blkT=0,blk=false,steps=[],kUp=[false,false],moveZ=0,moveX=0,turn=0,lastT=0,vis=false;
 const say=(t,ms)=>{actE.textContent=t;actE.style.opacity=1;clearTimeout(say.h);say.h=setTimeout(()=>actE.style.opacity=0,ms||700)};
-$("moBtn").onclick=()=>{$("moHelp").style.display="flex"};$("moNo").onclick=()=>{$("moHelp").style.display="none"};
-$("moGo").onclick=async()=>{$("moHelp").style.display="none";box.style.display="block";if(on)return;try{await start()}catch(e){stE.textContent="⚠️ "+(e.message||e);say("⚠️ 카메라 시작 실패",2500)}};
+$("moBtn").onclick=()=>{if(on||starting)return stop();$("moHelp").style.display="flex"};
+$("moSt").onclick=()=>{box.classList.toggle("mini")};
+let starting=false;function stop(){on=false;starting=false;try{vid&&vid.srcObject&&vid.srcObject.getTracks().forEach(t=>t.stop())}catch(e){}vid=null;box.style.display="none";box.classList.remove("mini");$("moBtn").classList.remove("on");$("moBtn").textContent="📷";if(blk){blk=false;G("shSet")?.(0)}try{(0,eval)("jx=0;jz=0")}catch(e){}say("모션 모드 꺼짐",900)}$("moNo").onclick=()=>{$("moHelp").style.display="none"};
+$("moGo").onclick=async()=>{$("moHelp").style.display="none";box.style.display="block";box.classList.remove("mini");if(on||starting)return;starting=true;$("moBtn").classList.add("on");$("moBtn").textContent="⏹";try{await start();if(!starting){stop();return}starting=false}catch(e){starting=false;$("moBtn").classList.remove("on");$("moBtn").textContent="📷";stE.textContent="⚠️ "+(e.message||e);say("⚠️ 카메라 시작 실패",2500)}};
 async function start(){if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("이 화면에서는 카메라를 쓸 수 없어요. 크롬/사파리 같은 브라우저에서 https 주소로 열어주세요.");
 stE.textContent="카메라 켜는 중… (권한을 허용해 주세요)";let ms;try{ms=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})}catch(e){throw new Error(e.name==="NotAllowedError"?"카메라 권한이 거부됐어요. 주소창 옆 자물쇠 → 카메라 허용 후 새로고침해 주세요.":e.name==="NotFoundError"?"카메라를 찾을 수 없어요.":e.name==="NotReadableError"?"다른 앱이 카메라를 쓰고 있어요.":(e.name+": "+e.message))}
 vid=document.createElement("video");vid.playsInline=true;vid.muted=true;vid.srcObject=ms;await vid.play();
@@ -4171,10 +4175,10 @@ const fs=await mp.FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@
 const mk=d=>mp.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:d},runningMode:"VIDEO",numPoses:1});
 try{pl=await mk("GPU")}catch(e){pl=await mk("CPU")}
 on=true;cal=null;calS=[];calT0=performance.now();loop()}
-function loop(){if(!on)return;requestAnimationFrame(loop);if(vid.readyState<2)return;const t=performance.now();if(t-lastT<30)return;lastT=t;
+function loop(){if(!on||!vid)return;requestAnimationFrame(loop);if(vid.readyState<2)return;const t=performance.now();if(t-lastT<30)return;lastT=t;
 let r=null;try{r=pl.detectForVideo(vid,t)}catch(e){return}
 const L=r&&r.landmarks&&r.landmarks[0];draw(L);feed(L,t)}
-function draw(L){cx.save();cx.translate(320,0);cx.scale(-1,1);cx.drawImage(vid,0,0,320,240);cx.restore();if(!L)return;
+function draw(L){if(box.classList.contains("mini"))return;cx.save();cx.translate(320,0);cx.scale(-1,1);cx.drawImage(vid,0,0,320,240);cx.restore();if(!L)return;
 const P=i=>[(1-L[i].x)*320,L[i].y*240];cx.strokeStyle=catchOn?"#3cf":blk?"#ffd23f":"#6f6";cx.lineWidth=3;
 [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{if(L[a].visibility<.4||L[b].visibility<.4)return;const p=P(a),q=P(b);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()})}
 // ---------- gesture logic (pure; testable via window.__mo.feed) ----------
@@ -4183,7 +4187,7 @@ function feed(L,t){const game=G("P");if(!L){moveZ=moveX=turn=0;apply(0,t);stE.te
 const sL=mx(L,11),sR=mx(L,12),hL=mx(L,23),hR=mx(L,24),kL=mx(L,25),kR=mx(L,26),wL=mx(L,15),wR=mx(L,16),eL=mx(L,13),eR=mx(L,14),no=mx(L,0);
 const sw=Math.hypot(sL.x-sR.x,sL.y-sR.y),sc={x:(sL.x+sR.x)/2,y:(sL.y+sR.y)/2},hc={x:(hL.x+hR.x)/2,y:(hL.y+hR.y)/2},kv=kL.v>.5&&kR.v>.5;
 if(!cal){const left=Math.max(0,3-(t-calT0)/1000);stE.textContent=`🧍 똑바로 서 주세요… ${left.toFixed(1)}초`;if(sw>.04&&hL.v>.5&&hR.v>.5)calS.push({sw,hx:hc.x,hy:hc.y,kl:kL.y-hc.y,kr:kR.y-hc.y,kv});else calT0=t;
-if(t-calT0>3000&&calS.length>10){const av=k=>calS.reduce((a,s)=>a+s[k],0)/calS.length;cal={sw:av("sw"),hx:av("hx"),hy:av("hy"),kl:av("kl"),kr:av("kr")};say("시작!",900)}return}
+if(t-calT0>3000&&calS.length>10){const av=k=>calS.reduce((a,s)=>a+s[k],0)/calS.length;cal={sw:av("sw"),hx:av("hx"),hy:av("hy"),kl:av("kl"),kr:av("kr")};say("시작!",900);setTimeout(()=>{if(on)box.classList.add("mini")},1500)}return}
 const n=v=>v/cal.sw;
 // turn by lean (shoulder centre vs hip centre)
 const lean=n(sc.x-hc.x);turn=Math.abs(lean)>.13?Math.sign(lean)*Math.min(2.4,(Math.abs(lean)-.13)*7):0;
