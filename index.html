@@ -293,7 +293,7 @@ body.nr #lsg{visibility:hidden}
 #ros>div{flex:1;min-width:0}
 #ros h3{margin:0 0 4px;font:700 12px "Apple SD Gothic Neo","Noto Sans KR",sans-serif;opacity:.75}
 #ros p{margin:2px 0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#ros p.ai{opacity:.45}#ros .tmr{cursor:pointer;border-radius:8px;padding:1px 4px}#ros .tmr.me{background:rgba(255,209,102,.18)}#ros [data-kk]{cursor:pointer}
+#ros p.ai{opacity:.45}#ros .tmr{cursor:pointer;border-radius:8px;padding:1px 4px}#ros .tmr.me{background:rgba(255,209,102,.22);box-shadow:inset 0 0 0 2px var(--acc)}#ros .mtg{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--acc);color:#222;font-size:11px;font-weight:700;vertical-align:1px}#ros [data-kk]{cursor:pointer}
 #ros i{color:var(--acc);font-style:normal}
 #ov{background:rgba(8,20,34,.72)}
 #ov{overflow-x:hidden;overflow-x:clip;touch-action:pan-y;overscroll-behavior:contain}
@@ -3050,6 +3050,7 @@ else if(lobby){if(lobbyCard&&el.parentNode!==lobbyCard)lobbyCard.appendChild(el)
 el.style.display=""}
 function rosClick(e){if(run)return;const kk=e.target.closest("[data-kk]");if(kk&&net.mode==="host"){const k=+kk.dataset.kk,now=performance.now();if(net.kq===k&&now-(net.kqT||0)<2500){net.kq=-1;kickF(k);return}net.kq=k;net.kqT=now;ms.textContent="한 번 더 누르면 "+kk.textContent.replace(" ✓","")+" 님을 내보내요";return}const tm=e.target.closest("[data-tm]");if(tm&&net.mode==="guest"&&net.slot!==undefined)send(net.gdc,{t:"team",d:{tm:+tm.dataset.tm}})}
 function kickF(k){const dc=net.dcs[k];if(!dc)return;try{dc.send({t:"kick"})}catch(e){}const sc=net.scp&&net.scp[dc.peer];setTimeout(()=>{try{dc.close()}catch(e){}try{sc&&sc.close()}catch(e){}},300);ms.textContent="내보냈어요."}
+function myRoS(){return net.mode==="guest"?(net.slot===undefined?-1:net.slot):net.mode==="host"?0:-1}
 function renderRo(d){if(!d)return;if(!ros._ck){ros._ck=1;ros.addEventListener("click",rosClick)}abGuide(d.g);
 const nm=i=>(d.n&&d.n[i])||(i===0?"방장":"친구"+i),oc=i=>i===0||(d.s||[]).includes(i),col=(a,b,t)=>{let h="<div><h3>"+t+"</h3>";
 for(let i=a;i<b;i++){const o=oc(i),r=i===0||(d.r&&d.r[i]);
@@ -3058,10 +3059,10 @@ return h+"</div>"};
 if((d.g===4||d.g===5)){const one=i=>{const o=oc(i),r=i===0||(d.r&&d.r[i]);
 return"<span class='"+(o?"":"ai")+"'"+(o&&i>0?" data-kk='"+i+"'":"")+">"+(o?nm(i):"AI")+(o&&r?" <i>✓</i>":"")+"</span>"};
 if(d.g===5){const dc=(a,b,t)=>{let h="<div><h3>"+t+"</h3>";
-for(let k=a;k<b;k++)if(2*k<(d.bn||20))h+="<p data-tm='"+k+"' class='tmr"+(net.mode==="guest"&&net.slot!==undefined&&(net.slot>>1)===k?" me":"")+"'>"+(k+1)+"팀 "+one(2*k)+" · "+one(2*k+1)+"</p>";
+for(let k=a;k<b;k++)if(2*k<(d.bn||20)){const me=myRoS()>=0&&(myRoS()>>1)===k;h+="<p data-tm='"+k+"' class='tmr"+(me?" me":"")+"'>"+(k+1)+"팀 "+one(2*k)+" · "+one(2*k+1)+(me?" <b class='mtg'>내 팀</b>":"")+"</p>"}
 return h+"</div>"};
 ros.innerHTML=dc(0,5,"듀오")+dc(5,10,"&nbsp;")}else{const c2=(a,b,t)=>{let h="<div><h3>"+t+"</h3>";
-for(let i=a;i<b;i++)h+="<p class='"+(oc(i)?"":"ai")+"'>"+one(i)+"</p>";
+for(let i=a;i<b;i++)h+="<p class='"+(oc(i)?"":"ai")+(i===myRoS()?" tmr me":"")+"'>"+one(i)+"</p>";
 return h+"</div>"};
 ros.innerHTML=c2(0,10,"솔로")+c2(10,20,"&nbsp;")}
 ros.dataset.on=1;
@@ -3542,6 +3543,7 @@ const lib=()=>new Promise(r=>{if(window.jsQR)return r();const sc=document.create
 if("BarcodeDetector" in window){try{bd=new BarcodeDetector({formats:["qr_code"]})}catch(e){bd=null}}
 const tick=async()=>{if(!on)return;if(vd.readyState>=2){try{if(bd){const r=await bd.detect(vd);if(r.length&&got(r[0].rawValue))return}else if(window.jsQR){const w=Math.min(480,vd.videoWidth),h=Math.round(w*vd.videoHeight/vd.videoWidth);cv.width=w;cv.height=h;cx.drawImage(vd,0,0,w,h);const r=jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});if(r&&got(r.data))return}}catch(e){}}setTimeout(tick,150)};
 navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(async s=>{if(!on){s.getTracks().forEach(t=>t.stop());return}st=s;vd.srcObject=s;try{await vd.play()}catch(e){}if(!bd)await lib();tick()}).catch(()=>{stop();ms.textContent="카메라를 켤 수 없어요. 카메라 권한을 허용해 주세요."})}
+const TURN={u:"627bee57ae1a284cbd9c83f3",p:"+9oFIpWT+NEyQuS7"};function PCFG(){const ice=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.relay.metered.ca:80"}];if(TURN.u&&TURN.p)ice.push({urls:["turn:standard.relay.metered.ca:80","turn:standard.relay.metered.ca:80?transport=tcp","turn:standard.relay.metered.ca:443","turns:standard.relay.metered.ca:443?transport=tcp"],username:TURN.u,credential:TURN.p});return{config:{iceServers:ice}}}
 function qrUrl(c){return location.origin+location.pathname+"?r="+c}function qrSrc(c){try{const q=qrcode(0,"M");q.addData(qrUrl(c));q.make();return q.createDataURL(6,2)}catch(e){return""}}function qrUp(){const c=net.code||"",rmc=document.getElementById("rmc");if(!rmc)return;let im=document.getElementById("rqr");if(!c||typeof qrcode==="undefined"){if(im)im.style.display="none";rmc.classList.remove("hq");return}if(!im){im=document.createElement("img");im.id="rqr";im.alt="방 QR";rmc.appendChild(im);im.onclick=()=>{let bx=document.getElementById("rqb");if(!bx){bx=document.createElement("div");bx.id="rqb";bx.innerHTML="<img><div>친구가 카메라로 찍으면 바로 들어와요</div>";document.body.appendChild(bx);bx.onclick=()=>bx.style.display="none"}bx.querySelector("img").src=im.src;bx.style.display="flex"}}if(im.dataset.c!==c){im.dataset.c=c;im.src=qrSrc(c)}im.style.display="";rmc.classList.add("hq")}
 const mkRoom=()=>{const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:4},()=>a[Math.random()*a.length|0]).join("")};
 const cleanCode=()=>(rc.value||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);
@@ -3648,7 +3650,7 @@ net.avs={0:myAv.join(",")};
 mark(T[0],0,net.nicks[0]);
 nb.style.display="flex";meShow();
 ms.textContent="방 만드는 중…";
-const tryOpen=(code,n)=>{const pr=new Peer("pgdodge-"+code);let up=0;
+const tryOpen=(code,n)=>{const pr=new Peer("pgdodge-"+code,PCFG());let up=0;
 pr.on("open",()=>{if(up)return;up=1;net.peer=pr;net.code=code;upd();hostWatch(pr);const wd=setInterval(()=>{if(net.peer!==pr||pr.destroyed){clearInterval(wd);return}if(pr.disconnected)try{pr.reconnect()}catch(e){}},4000)});pr.on("disconnected",()=>{if(up)pr.reconnect()});
 pr.on("error",e=>{if(up){setTimeout(()=>{if(pr.disconnected)pr.reconnect()},1500);
 return}
@@ -3672,7 +3674,7 @@ openPanel();
 nb.style.display="none";
 rmc.style.display="none";
 ms.textContent="연결 중…";
-const pr=new Peer();net.peer=pr;
+const pr=new Peer(PCFG());net.peer=pr;
 let att=0;const go=()=>{att++;const conn=pr.connect("pgdodge-"+code,{serialization:"json",reliable:true,metadata:{team:net.want||0}});net.gdc=conn;rm.textContent="방 "+code;
 conn.on("data",o=>{if(o.t==="assign"){try{localStorage.removeItem("pgRc")}catch(e){}
 window.name="";
