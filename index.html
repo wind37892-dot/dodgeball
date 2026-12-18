@@ -3649,7 +3649,7 @@ mark(T[0],0,net.nicks[0]);
 nb.style.display="flex";meShow();
 ms.textContent="방 만드는 중…";
 const tryOpen=(code,n)=>{const pr=new Peer("pgdodge-"+code);let up=0;
-pr.on("open",()=>{if(up)return;up=1;net.peer=pr;net.code=code;upd();hostWatch(pr)});pr.on("disconnected",()=>{if(up)pr.reconnect()});
+pr.on("open",()=>{if(up)return;up=1;net.peer=pr;net.code=code;upd();hostWatch(pr);const wd=setInterval(()=>{if(net.peer!==pr||pr.destroyed){clearInterval(wd);return}if(pr.disconnected)try{pr.reconnect()}catch(e){}},4000)});pr.on("disconnected",()=>{if(up)pr.reconnect()});
 pr.on("error",e=>{if(up){setTimeout(()=>{if(pr.disconnected)pr.reconnect()},1500);
 return}
 if(e.type==="unavailable-id"&&n<5)tryOpen(mkRoom(),n+1);else ms.textContent="방을 만들지 못했어요("+e.type+"). 잠시 뒤 다시 해 봐요."})};
@@ -3673,7 +3673,7 @@ nb.style.display="none";
 rmc.style.display="none";
 ms.textContent="연결 중…";
 const pr=new Peer();net.peer=pr;
-pr.on("open",()=>{const conn=pr.connect("pgdodge-"+code,{serialization:"json",reliable:true,metadata:{team:net.want||0}});net.gdc=conn;rm.textContent="방 "+code;
+let att=0;const go=()=>{att++;const conn=pr.connect("pgdodge-"+code,{serialization:"json",reliable:true,metadata:{team:net.want||0}});net.gdc=conn;rm.textContent="방 "+code;
 conn.on("data",o=>{if(o.t==="assign"){try{localStorage.removeItem("pgRc")}catch(e){}
 window.name="";
 net.slot=o.d.slot;
@@ -3685,8 +3685,8 @@ nw.style.display="none";
 rd.style.display="inline-block";meShow();
 ms.textContent="연결됐어요! 준비하기를 눌러 주세요."}else if(o.t==="full"){ms.textContent="방이 가득 찼어요."}else if(o.t==="tfull"){ms.textContent="그 팀은 자리가 없어요."}else if(o.t==="ro"){renderRo(o.d)}else if(o.t==="kick"){net.kicked=1}else if(o.t==="st"&&net.slot!==undefined)gSt(o.d)});
 conn.on("close",()=>{if(net.gdc!==conn)return;if(net.kicked){net.kicked=0;run=false;try{lob.onclick()}catch(e){}setTimeout(()=>{ms.textContent="방장이 방에서 내보냈어요.";ms.style.display=""},80);return}run=false;ov.style.display="flex";ms.textContent=net.kicked?"방장이 방에서 내보냈어요.":"방장과 연결이 끊겼어요. 새로고침해 주세요.";lob.style.display="block"});
-setTimeout(()=>{if(net.slot===undefined&&!conn.open){ms.textContent="방을 찾지 못했어요. 코드를 확인해 주세요.";rtShow()}},9000)});
-pr.on("error",e=>{ms.textContent=e.type==="peer-unavailable"?"그 방 코드를 찾지 못했어요.":"연결 오류("+e.type+")";if(net.slot===undefined)rtShow()})};
+setTimeout(()=>{if(net.gdc===conn&&net.slot===undefined&&!conn.open){ms.textContent="방을 찾지 못했어요. 코드를 확인해 주세요.";rtShow()}},9000)};pr.on("open",go);
+pr.on("error",e=>{if(e.type==="peer-unavailable"&&net.slot===undefined&&att<5&&net.peer===pr){setTimeout(()=>{if(net.peer===pr&&net.slot===undefined)go()},1500);return}ms.textContent=e.type==="peer-unavailable"?"그 방 코드를 찾지 못했어요.":"연결 오류("+e.type+")";if(net.slot===undefined)rtShow()})};
 const lsg=document.createElement("button");
 lsg.id="lsg";
 lsg.textContent="⟳ 가로";
