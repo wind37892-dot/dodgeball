@@ -1750,7 +1750,7 @@ while(BRm()&&T.length>BRT()){const c=T.pop();S.remove(c.m);dsp(c.m)}
 for(const k in net.slots){const c=T[net.slots[k]];
 if(c){c.pl=1;
 c.seen=performance.now()}}
-if(net.nicks)for(const i in net.nicks)if(T[i]&&(i==0||net.slots["s"+i]))mark(T[i],+i,net.nicks[i]);
+if(net.nicks)for(const i in net.nicks)if(T[i]&&(i==0||net.slots["s"+i]))mark(T[i],+i,nkU()[i]);
 arena(BRm());
 if(BRm()){const BRC=[0xef476f,0xffd166,0x06d6a0,0x118ab2,0x9b5de5,0xf15bb5,0xfb8500,0x8ac926,0x6a4c93,0x2ec4f1,0xe63946,0x2a9d8f,0xf4a261,0x8338ec,0x3a5a40,0xff006e,0x00b4d8,0xb5179e,0x80b918,0xd62828],nt=gmode===5?T.length/2:T.length,ro=Math.random()*Math.PI*2;
 T.forEach((c,i)=>{c.team=gmode===5?i>>1:i;
@@ -2176,7 +2176,10 @@ function brRand(){for(let i=0;i<60;i++){const a=Math.random()*Math.PI*2,d=Math.s
 if(Math.abs(x)<BRW-1.5&&Math.abs(z)<BRW-1.5&&!obAt(x,z,.2,.8)&&tH(x,z)<.2&&!inWtr(x,z,.4))return[x,z]}
 return[ZN.cx,ZN.cz]}
 const inZ=(p,m)=>Math.hypot(p.x-ZN.cx,p.z-ZN.cz)<ZN.R-(m||0);
-function nmOf(i){const me=net.mode==="guest"?net.slot:0;if(i===me)return"나";const n=(net.mode==="guest"?net.nm:net.nicks)||{};return n[i]||"AI "+(i+1)}
+let nkK="",nkV={};
+function nkU(){const a=net.nicks||{},ks=Object.keys(a).filter(i=>a[i]!==undefined),key=ks.map(i=>i+":"+a[i]).join("\n");if(key===nkK)return nkV;const ct={},o={},us=new Set(ks.map(i=>a[i]));ks.forEach(i=>ct[a[i]]=(ct[a[i]]||0)+1);const nx={};ks.sort((x,y)=>x-y).forEach(i=>{const b=a[i];if(ct[b]<2){o[i]=b;return}let q=nx[b]||0,v;do v=b+(++q);while(us.has(v));nx[b]=q;us.add(v);o[i]=v});nkK=key;return nkV=o}
+function nkMk(){const u=nkU();for(const i in u)if(T[i]&&(i==0||net.slots&&net.slots["s"+i])&&(T[i].mk||i==0))mark(T[i],+i,u[i])}
+function nmOf(i){const me=net.mode==="guest"?net.slot:0;if(i===me)return"나";const n=(net.mode==="guest"?net.nm:nkU())||{};return n[i]||"AI "+(i+1)}
 function kfShow(k,v,dn){const d=document.createElement("div"),me=net.mode==="guest"?net.slot:0;
 d.className="kf"+(k===me||v===me?" me":"");
 d.textContent=dn?(k>=0?"💫 "+nmOf(k)+" → "+nmOf(v)+" 기절":"💫 "+nmOf(v)+" 기절"):k>=0?"🎯 "+nmOf(k)+" → "+nmOf(v)+" 탈락":"🌀 "+nmOf(v)+" 자기장 탈락";
@@ -3092,7 +3095,7 @@ lob.before(document.querySelector(".tl"))}
 const s=[],r={};
 for(const k in net.slots){s.push(net.slots[k]);
 if(net.rdy&&net.rdy[net.slots[k]])r[net.slots[k]]=1}
-const d={n:net.nicks||{},s,r,g:gmode,bn:BRm()?BRT():0};
+const d={n:nkU(),s,r,g:gmode,bn:BRm()?BRT():0};
 renderRo(d);
 for(const k in net.dcs)try{send(net.dcs[k],{t:"ro",d})}catch(e){}}
 const arr=Array.from({length:30},()=>{const d=document.createElement("div");d.className="bar";d.textContent="▲";document.body.appendChild(d);return d}),idl=Array(30).fill(0),_av=new THREE.Vector3();
@@ -3424,7 +3427,7 @@ const bvx=b=>b.st==="fly"&&b.kind==="t"&&b.v?[Math.round(b.v.x*100)/100,Math.rou
 function bcast(now){if(now-(net.bt||0)<50)return;
 net.bt=now;
 const q=bm.position,r=v=>Math.round(v*100)/100,r1=v=>Math.round(v*10)/10;
-const o={t:"st",d:{gn:T.map(c=>c.gone?1:0),gm:gmode,mp:curMap,bk:BRm()?BRB:0,bn:BRm()?brN:0,bc:BRm()?Math.round(brCd*10)/10:0,bl:curBall,bl2:curBall2,rs:[RN,SC[0],SC[1],RI,RW],wx:WX,bw:BWX,ko:KOS,kc:CTS,hf:net.hf&&performance.now()-net.hf[6]<500?net.hf.slice(0,6):0,sl:SLO?T.indexOf(SLO.c):-1,sv:SLO?SLO.c._dv|0:0,em:T.map(c=>c.ei||0),g:net.g,s:N,nm:stK("nm",net.nicks?Object.fromEntries(Object.entries(net.nicks).filter(([i])=>T[i]&&(T[i].pl||T[i]===P))):net.nicks),av:stK("av",net.avs),ax:stK("ax",T.map(c=>c._ax|0)),j:J.on&&!J.done?[T.indexOf(J.bj),T.indexOf(J.rj)]:0,jg:J.on&&J.cd<=-9?[J.gb===null?9:r(J.gb),J.gr===null?9:r(J.gr)]:0,ya:Math.round((B.st==="held"&&B.h?(B.h===P?lookA():(B.h.ya||0)):0)*100)/100,hh:B.st==="held"&&B.h&&(B.h===P||B.h.pl)?1:0,n:J.on&&J.cd>0&&!(SPm()&&lot.style.display==="flex")?Math.ceil(J.cd):0,sp:SPm()?spPack():0,br:BRm()?{z:[Math.round(ZN.cx*10)/10,Math.round(ZN.cz*10)/10,Math.round(ZN.R*10)/10,zLeft()],zo:T.map(c=>Math.ceil(c.zo||0)),kf:KF,kl:T.map(c=>c.kl|0),rk:T.map(c=>c.rk|0),dn:T.map(c=>c.dn?Math.max(1,Math.ceil(c.dnT)):0),rv:T.map(c=>Math.round((c.rv||0)*10)),sd:T.map(c=>(c.sd|0)+(c.bk?4:0)+(c.skn|0)*8),su:SUP.map(u=>[u.id,Math.round(u.x*10)/10,Math.round(u.z*10)/10,Math.round(u.y*10)/10,u.st]),sp:SKP.map(k=>[Math.round(k.x*100)/100,Math.round(k.y*100)/100,Math.round(k.z*100)/100,Math.round(k.vx*10)/10,Math.round(k.vy*10)/10,Math.round(k.vz*10)/10,k.id|0,T.indexOf(k.thr)]),zb:ZN.st&&ZN.b?ZN.b.map(v=>Math.round(v*10)/10):0,ob:BRKS.map(o=>o.hp),sh:SHD.map(s=>[Math.round(s.x*100)/100,Math.round(s.z*100)/100,s.on?s.d||3:0]),si:SMI.map(s=>[Math.round(s.x*100)/100,Math.round(s.z*100)/100,s.on?1:0]),sk2:T.map(c=>c.smk|0),ws:T.map(c=>c.wsel|0),sm:SMK.map(k=>[Math.round(k.x*10)/10,Math.round(k.z*10)/10,Math.round(k.t*10)/10]),smp:SMP.map(k=>[Math.round(k.x*10)/10,Math.round(k.y*10)/10,Math.round(k.z*10)/10,Math.round(k.vx*10)/10,Math.round(k.vy*10)/10,Math.round(k.vz*10)/10,k.id|0,T.indexOf(k.thr)]),fo:T.map(c=>c._brf?[c._dv|0,Math.round((performance.now()-c._hT)),c._hd?Math.round(c._hd[0]*100):0,c._hd?Math.round(c._hd[1]*100):0]:0)}:0,e:run?0:net.e||0,wt:net.wt===undefined?-1:net.wt,t:T.map(c=>[r(c.m.position.x),r(c.m.position.z),c.out?1:0,r1(c.m.position.y),c.cw>0?1:0,r1(c.fa||0),r1(c.lya||0),r1(c.lpi||0)]),b:B.st==="held"?[0,B.h?T.indexOf(B.h):-1,0,0,0,B.kind==="t"?1:0]:[B.st==="fly"?1:2,B.h?T.indexOf(B.h):-1,r(q.x),r(q.y),r(q.z),B.kind==="t"?1:0,...bvx(B)],b2:((gmode===3||BRm())&&B2.st!=="off")?(B2.st==="held"?[0,B2.h?T.indexOf(B2.h):-1,0,0,0,B2.kind==="t"?1:0]:[B2.st==="fly"?1:2,B2.h?T.indexOf(B2.h):-1,r(bm2.position.x),r(bm2.position.y),r(bm2.position.z),B2.kind==="t"?1:0,...bvx(B2)]):0,bx:BRm()?BL.slice(2).map((b,i)=>{const m=BMS[i+2].position,st=b.st==="held"?0:b.st==="fly"?1:b.st==="loose"?2:3;return st===0||st===3?[st,b.h?T.indexOf(b.h):-1,0,0,0,b.kind==="t"?1:0]:[st,b.h?T.indexOf(b.h):-1,r(m.x),r(m.y),r(m.z),b.kind==="t"?1:0,...bvx(b)]}):0}};
+const o={t:"st",d:{gn:T.map(c=>c.gone?1:0),gm:gmode,mp:curMap,bk:BRm()?BRB:0,bn:BRm()?brN:0,bc:BRm()?Math.round(brCd*10)/10:0,bl:curBall,bl2:curBall2,rs:[RN,SC[0],SC[1],RI,RW],wx:WX,bw:BWX,ko:KOS,kc:CTS,hf:net.hf&&performance.now()-net.hf[6]<500?net.hf.slice(0,6):0,sl:SLO?T.indexOf(SLO.c):-1,sv:SLO?SLO.c._dv|0:0,em:T.map(c=>c.ei||0),g:net.g,s:N,nm:stK("nm",net.nicks?Object.fromEntries(Object.entries(nkU()).filter(([i])=>T[i]&&(T[i].pl||T[i]===P))):net.nicks),av:stK("av",net.avs),ax:stK("ax",T.map(c=>c._ax|0)),j:J.on&&!J.done?[T.indexOf(J.bj),T.indexOf(J.rj)]:0,jg:J.on&&J.cd<=-9?[J.gb===null?9:r(J.gb),J.gr===null?9:r(J.gr)]:0,ya:Math.round((B.st==="held"&&B.h?(B.h===P?lookA():(B.h.ya||0)):0)*100)/100,hh:B.st==="held"&&B.h&&(B.h===P||B.h.pl)?1:0,n:J.on&&J.cd>0&&!(SPm()&&lot.style.display==="flex")?Math.ceil(J.cd):0,sp:SPm()?spPack():0,br:BRm()?{z:[Math.round(ZN.cx*10)/10,Math.round(ZN.cz*10)/10,Math.round(ZN.R*10)/10,zLeft()],zo:T.map(c=>Math.ceil(c.zo||0)),kf:KF,kl:T.map(c=>c.kl|0),rk:T.map(c=>c.rk|0),dn:T.map(c=>c.dn?Math.max(1,Math.ceil(c.dnT)):0),rv:T.map(c=>Math.round((c.rv||0)*10)),sd:T.map(c=>(c.sd|0)+(c.bk?4:0)+(c.skn|0)*8),su:SUP.map(u=>[u.id,Math.round(u.x*10)/10,Math.round(u.z*10)/10,Math.round(u.y*10)/10,u.st]),sp:SKP.map(k=>[Math.round(k.x*100)/100,Math.round(k.y*100)/100,Math.round(k.z*100)/100,Math.round(k.vx*10)/10,Math.round(k.vy*10)/10,Math.round(k.vz*10)/10,k.id|0,T.indexOf(k.thr)]),zb:ZN.st&&ZN.b?ZN.b.map(v=>Math.round(v*10)/10):0,ob:BRKS.map(o=>o.hp),sh:SHD.map(s=>[Math.round(s.x*100)/100,Math.round(s.z*100)/100,s.on?s.d||3:0]),si:SMI.map(s=>[Math.round(s.x*100)/100,Math.round(s.z*100)/100,s.on?1:0]),sk2:T.map(c=>c.smk|0),ws:T.map(c=>c.wsel|0),sm:SMK.map(k=>[Math.round(k.x*10)/10,Math.round(k.z*10)/10,Math.round(k.t*10)/10]),smp:SMP.map(k=>[Math.round(k.x*10)/10,Math.round(k.y*10)/10,Math.round(k.z*10)/10,Math.round(k.vx*10)/10,Math.round(k.vy*10)/10,Math.round(k.vz*10)/10,k.id|0,T.indexOf(k.thr)]),fo:T.map(c=>c._brf?[c._dv|0,Math.round((performance.now()-c._hT)),c._hd?Math.round(c._hd[0]*100):0,c._hd?Math.round(c._hd[1]*100):0]:0)}:0,e:run?0:net.e||0,wt:net.wt===undefined?-1:net.wt,t:T.map(c=>[r(c.m.position.x),r(c.m.position.z),c.out?1:0,r1(c.m.position.y),c.cw>0?1:0,r1(c.fa||0),r1(c.lya||0),r1(c.lpi||0)]),b:B.st==="held"?[0,B.h?T.indexOf(B.h):-1,0,0,0,B.kind==="t"?1:0]:[B.st==="fly"?1:2,B.h?T.indexOf(B.h):-1,r(q.x),r(q.y),r(q.z),B.kind==="t"?1:0,...bvx(B)],b2:((gmode===3||BRm())&&B2.st!=="off")?(B2.st==="held"?[0,B2.h?T.indexOf(B2.h):-1,0,0,0,B2.kind==="t"?1:0]:[B2.st==="fly"?1:2,B2.h?T.indexOf(B2.h):-1,r(bm2.position.x),r(bm2.position.y),r(bm2.position.z),B2.kind==="t"?1:0,...bvx(B2)]):0,bx:BRm()?BL.slice(2).map((b,i)=>{const m=BMS[i+2].position,st=b.st==="held"?0:b.st==="fly"?1:b.st==="loose"?2:3;return st===0||st===3?[st,b.h?T.indexOf(b.h):-1,0,0,0,b.kind==="t"?1:0]:[st,b.h?T.indexOf(b.h):-1,r(m.x),r(m.y),r(m.z),b.kind==="t"?1:0,...bvx(b)]}):0}};
 stSlim(o.d);o.d.q=(net.sq=(net.sq||0)+1);o.d.ht=Math.round(performance.now());net.dcs.forEach((dc,k)=>{const sc=dc&&net.scp&&net.scp[dc.peer];send(sc&&sc.open?sc:dc,{t:"st",d:{...o.d,k:gmode===1?KG[k>=N?1:0]:-1,ak:(T[k]&&T[k]._iq)|0}})})}
 /* 방장이 나갔거나 소식이 끊기면 손님 화면을 끝냄. 창을 닫을 때는 서로 바로 알려 줌 */
 function hostGone(t){if(net.mode!=="guest")return;const c=net.gdc;net.gdc=null;try{c&&c.close()}catch(e){}run=false;J.on=0;cdn.textContent="";dthHide();ov.classList.remove("dd");ov.style.display="flex";{const h=ov.querySelector("h1");h.textContent="온라인 피구";h.style.color=""}rd.style.display="none";try{tsw.style.display="none"}catch(e){}ms.textContent=t;ms.style.display="";lob.style.display="block"}
@@ -3443,9 +3446,9 @@ upd();if(net.autoRe&&!run&&allRdy()){net.autoRe=0;setTimeout(()=>{if(!run&&allRd
 return}
 if(!c)return;
 c.seen=performance.now();
-if(o.t==="rdy"){}else if(o.t==="nick"){const n=String(d.n||"").slice(0,6)||"친구"+k;
+if(o.t==="rdy"){}else if(o.t==="nick"){const n=String(d.n||"").trim().slice(0,6)||"친구"+k;
 net.nicks[k]=n;
-mark(c,k,n);
+mark(c,k,nkU()[k]);nkMk();
 (net.avs=net.avs||{})[k]=parseAv(d.a).join(",");
 applyAv(c.m,parseAv(d.a));
 sendRo()}else if(o.t==="in"){if(d.q){if(d.q<=(c._iq||0))return;c._iq=d.q}c.pl=1;if(c.mk)c.mk.g.visible=true;
@@ -3506,6 +3509,9 @@ nk.maxLength=6;
 nk.placeholder="닉네임(최대 6자)";
 nk.autocomplete="off";
 ov.insertBefore(nk,rc);
+try{nk.value=(localStorage.getItem("pgNk")||"").slice(0,6)}catch(e){}
+const nkSv=()=>{try{localStorage.setItem("pgNk",nk.value.trim().slice(0,6))}catch(e){}};
+nk.addEventListener("input",nkSv);nk.addEventListener("change",nkSv);
 const tm=document.createElement("div");
 tm.id="tm";
 tm.innerHTML='팀 <button id="tm0" class="on">방장 팀</button><button id="tm1">상대 팀</button>';
@@ -3639,7 +3645,7 @@ moveTo(nk)};
 const brTeam=tm=>{if(run||gmode!==5)return;const nt=Math.floor(BRT()/2),cur=k>>1;let cand=tm>=0?[tm]:Array.from({length:nt-1},(_,i)=>(cur+1+i)%nt);for(const t of cand){if(t===cur||t<0||t>=nt)continue;for(const i of[2*t,2*t+1])if(i>0&&!net.slots["s"+i]){moveTo(i);return}}conn.send({t:"tfull"})};
 const moveTo=nk=>{const old=k;delete net.slots["s"+old];net.dcs[old]=null;if(net.rdy)delete net.rdy[old];
 if(T[old]){T[old].pl=0;if(T[old].mk){T[old].m.remove(T[old].mk.g);T[old].mk=null}}
-if(net.nicks)delete net.nicks[old];if(net.avs)delete net.avs[old];if(T[old])applyAv(T[old].m,avFor(old));
+if(net.nicks){delete net.nicks[old];nkMk()}if(net.avs)delete net.avs[old];if(T[old])applyAv(T[old].m,avFor(old));
 k=nk;
 net.slots["s"+k]=k;
 net.dcs[k]=conn;
@@ -3665,7 +3671,7 @@ B.h=null}
 goneSet(c)}
 if(T[k].mk){T[k].m.remove(T[k].mk.g);
 T[k].mk=null}}
-if(net.nicks)delete net.nicks[k];
+if(net.nicks){delete net.nicks[k];nkMk()}
 upd()})})}
 hs.onclick=()=>{if(net.mode==="host")return startHost();lbSnap();
 if(typeof Peer==="undefined"){ms.textContent="연결 서비스를 불러오지 못했어요. 인터넷을 확인해 주세요.";return}
@@ -4203,7 +4209,7 @@ function cmUp(){applyAv(pvc,myAv);cmPop=performance.now();buildCm()}
 let cmHid=null;function cmPlace(){let x=0,z=curMap===1?2:0,y=0;if(BRm()){const ok=(a,b)=>tH(a,b)<.15&&!inWtr(a,b,1)&&!OBS.some(o=>o.t?Math.hypot(a-o.x,b-o.z)<o.r+2.2:Math.abs(a-o.x)<o.w+2.2&&Math.abs(b-o.z)<o.d+2.2)&&![1.5,3,4.6,5.4].some(k=>obB(a,b+k,1.4,.7)||obB(a+1.5,b+k,1.4,.5)||tH(a,b+k)>.3);x=14;z=18;f:for(let r=9;r<34;r+=1.5)for(let i=-6;i<=6;i++){const a=Math.sin(i*.16)*r,b=Math.cos(i*.16)*r;if(ok(a,b)){x=a;z=b;break f}}y=tH(x,z)}pvg.position.set(x,y,z)}
 function cmHide(){const L=[...T.map(c=>c.m),...BMS,ring,pring,aimr,lndR,apx].filter(Boolean);if(!cmHid)cmHid=new Map();for(const o of L){if(!cmHid.has(o))cmHid.set(o,o.visible);o.visible=false}}
 function openCm(){cmOn=1;cmPlace();document.body.classList.add("cmo");pvg.visible=true;ov.style.display="none";cmp.style.display="flex";applyAv(pvc,myAv);buildCm()}
-function meSync(){const n=nk.value.trim().slice(0,6);if(net.mode==="guest"&&net.slot!==undefined&&net.gdc){send(net.gdc,{t:"nick",d:{n:n||(net.defN=net.defN||"친구"+net.slot),a:myAv.join(",")}})}else if(net.mode==="host"&&net.nicks){net.nicks[0]=n||"방장";(net.avs=net.avs||{})[0]=myAv.join(",");if(T[0]){mark(T[0],0,net.nicks[0]);applyAv(T[0].m,myAv)}try{upd()}catch(e){}}}nk.addEventListener("change",()=>{if(!run&&net.mode!=="solo")meSync()});let meHome=null,bczHome=null;function meShow(){cdMe.style.display="";nk.style.display="";lsb.style.display="none";if(net.mode==="host"){if(!meHome)meHome=[cdMe.parentNode,cdMe.nextSibling];rmc.after(cdMe)}}function meBack(){if(bczHome){const bz=document.getElementById("bcz");bz.style.gridColumn="";bz.style.justifyContent="";bczHome[0].insertBefore(bz,bczHome[1]);bczHome=null}if(meHome){meHome[0].insertBefore(cdMe,meHome[1]);meHome=null}}
+function meSync(){const n=nk.value.trim().slice(0,6);if(net.mode==="guest"&&net.slot!==undefined&&net.gdc){send(net.gdc,{t:"nick",d:{n:n||(net.defN=net.defN||"친구"+net.slot),a:myAv.join(",")}})}else if(net.mode==="host"&&net.nicks){net.nicks[0]=n||"방장";(net.avs=net.avs||{})[0]=myAv.join(",");if(T[0]){nkMk();applyAv(T[0].m,myAv)}try{upd()}catch(e){}}}nk.addEventListener("change",()=>{if(!run&&net.mode!=="solo")meSync()});let meHome=null,bczHome=null;function meShow(){cdMe.style.display="";nk.style.display="";lsb.style.display="none";if(net.mode==="host"){if(!meHome)meHome=[cdMe.parentNode,cdMe.nextSibling];rmc.after(cdMe)}}function meBack(){if(bczHome){const bz=document.getElementById("bcz");bz.style.gridColumn="";bz.style.justifyContent="";bczHome[0].insertBefore(bz,bczHome[1]);bczHome=null}if(meHome){meHome[0].insertBefore(cdMe,meHome[1]);meHome=null}}
 function closeCm(){cmOn=0;if(cmHid){cmHid.forEach((v,o)=>{o.visible=v});cmHid=null}
 document.body.classList.remove("cmo");
 pvg.visible=false;
